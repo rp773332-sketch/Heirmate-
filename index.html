@@ -3,28 +3,20 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HireMate</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#fff7fa;color:#25202a}
-header{background:#e92e70;color:white;padding:20px;font-size:26px;font-weight:bold}
-main{max-width:650px;margin:auto;padding:16px}
-.hero{background:#251923;color:white;border-radius:20px;padding:24px;margin-bottom:20px}
-h2{margin-top:0}
-button{background:#e92e70;color:white;border:0;border-radius:12px;padding:12px;cursor:pointer;font-size:15px}
-button:disabled{background:#aaa}
-input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px;background:white}
-.filters{display:flex;gap:8px;overflow:auto;margin:14px 0}
-.filters button{white-space:nowrap;background:#f7d8e5;color:#a51c50}
-.profile{background:white;border-radius:18px;padding:15px;margin-bottom:15px;box-shadow:0 3px 14px #0001}
-.avatar{background:#f7d8e5;border-radius:14px;font-size:48px;text-align:center;padding:22px}
-.price{color:#e92e70;font-weight:bold}
-.actions{display:flex;gap:10px;margin-top:10px}
-nav{position:sticky;bottom:0;background:white;display:flex;justify-content:space-around;padding:12px;border-top:1px solid #ddd}
-nav button{background:white;color:#e92e70}
-.hidden{display:none}
-.notice{background:#fff1d5;padding:12px;border-radius:10px;font-size:13px}
+body{margin:0;background:#fff5f9;font-family:Arial;color:#24202a}
+header{background:#e72e70;color:white;padding:20px;font-size:28px;font-weight:bold}
+main{max-width:500px;margin:auto;padding:20px}
+.card{background:white;border-radius:20px;padding:22px;margin:15px 0;box-shadow:0 4px 15px #0001}
+input,select,textarea{width:100%;padding:14px;border:1px solid #ddd;border-radius:10px;margin:8px 0;font-size:16px}
+button{width:100%;padding:14px;background:#e72e70;color:white;border:0;border-radius:12px;margin:6px 0;font-size:16px}
+.secondary{background:#30212d}
+h1,h2{margin-top:0}
+#status{padding:10px;color:#a51c50;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -32,159 +24,117 @@ nav button{background:white;color:#e92e70}
 <header>♡ HireMate</header>
 
 <main>
-<div class="hero">
-<h2>Find your perfect companion</h2>
+<h1>Find your perfect companion</h1>
 <p>Dating • Shopping • Coffee • Events</p>
-<button onclick="show('account')">Create Profile</button>
+
+<div id="auth" class="card">
+<h2>Login / Signup</h2>
+<input id="email" type="email" placeholder="Email address">
+<input id="password" type="password" placeholder="Password (6+ characters)">
+<button onclick="signup()">Create Account</button>
+<button class="secondary" onclick="login()">Login</button>
+<p>Only adults aged 18+ may use this app.</p>
 </div>
 
-<section id="home">
-<p class="notice">Demo app only. All profiles and bookings are examples.</p>
-
-<select id="city">
-<option>Patna</option>
-<option>Delhi</option>
-<option>Mumbai</option>
-<option>Jehanabad</option>
+<div id="profile" class="card" hidden>
+<h2>My Profile</h2>
+<input id="name" placeholder="Full name">
+<input id="age" type="number" min="18" placeholder="Age">
+<select id="role">
+<option value="customer">Customer</option>
+<option value="companion">Companion</option>
 </select>
-
-<div class="filters">
-<button onclick="filter('All')">All</button>
-<button onclick="filter('Dating')">Dating</button>
-<button onclick="filter('Shopping')">Shopping</button>
-<button onclick="filter('Coffee')">Coffee</button>
-<button onclick="filter('Events')">Events</button>
+<input id="city" placeholder="City">
+<textarea id="bio" placeholder="About yourself"></textarea>
+<input id="price" type="number" min="0" placeholder="Hourly price">
+<button onclick="saveProfile()">Save Profile</button>
+<button class="secondary" onclick="logout()">Logout</button>
 </div>
 
-<div id="profiles"></div>
-</section>
-
-<section id="booking" class="hidden">
-<h2>Book Companion</h2>
-<form onsubmit="book(event)">
-<label>Companion</label>
-<input id="person" readonly>
-
-<label>Choose service</label>
-<select id="service">
-<option>Coffee Date – ₹299</option>
-<option>Shopping – ₹499</option>
-<option>Movie – ₹599</option>
-<option>Dinner – ₹799</option>
-<option>Event – ₹1499</option>
-</select>
-
-<label>Date</label>
-<input type="date" required>
-
-<label>Time</label>
-<input type="time" required>
-
-<label>Public meeting location</label>
-<input placeholder="Cafe or shopping mall" required>
-
-<button type="submit">Send Booking Request</button>
-</form>
-</section>
-
-<section id="account" class="hidden">
-<h2>Create Account</h2>
-<form onsubmit="save(event)">
-<input id="username" placeholder="Your name" required>
-<select>
-<option>Customer</option>
-<option>Companion</option>
-</select>
-<input type="number" min="18" placeholder="Your age (18+)" required>
-<label><input type="checkbox" required style="width:auto"> I confirm that I am 18+ and agree to the safety rules.</label>
-<button>Save Profile</button>
-</form>
-</section>
-
-<section id="bookings" class="hidden">
-<h2>My Bookings</h2>
-<div id="orders">No bookings yet.</div>
-</section>
-
-<section id="chat" class="hidden">
-<h2>Demo Chat</h2>
-<div id="messages"></div>
-<form onsubmit="send(event)">
-<input id="message" placeholder="Type a message" required>
-<button>Send</button>
-</form>
-</section>
-
+<p id="status"></p>
 </main>
 
-<nav>
-<button onclick="show('home')">Home</button>
-<button onclick="show('bookings')">Bookings</button>
-<button onclick="show('chat')">Chat</button>
-<button onclick="show('account')">Profile</button>
-</nav>
-
 <script>
-const people=[
-{name:"Demo Rahul",price:299,type:"Coffee"},
-{name:"Demo Aman",price:499,type:"Shopping"},
-{name:"Demo Arjun",price:599,type:"Dating"},
-{name:"Demo Rohan",price:1499,type:"Events"}
-];
+const URL="https://ulydqrymijjfiyzgnjpb.supabase.co";
+const KEY="sb_publishable_T2pItAzj51yzlPevFMmyCQ_UFb-MpL3";
+const db=window.supabase.createClient(URL,KEY);
 
-function show(id){
-document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));
-document.getElementById(id).classList.remove('hidden');
+function message(t){
+document.getElementById("status").textContent=t;
 }
 
-function filter(type){
-let data=people.filter(p=>type==='All'||p.type===type);
-document.getElementById('profiles').innerHTML=data.map(p=>`
-<div class="profile">
-<div class="avatar">👤</div>
-<h3>${p.name}</h3>
-<p>Sample profile • ${p.type}</p>
-<p class="price">₹${p.price} starting price</p>
-<div class="actions">
-<button onclick="selectBoy('${p.name}')">Book Now</button>
-<button onclick="show('chat')">Chat</button>
-</div>
-</div>`).join('');
+function value(id){
+return document.getElementById(id).value.trim();
 }
 
-function selectBoy(name){
-document.getElementById('person').value=name;
-show('booking');
+async function signup(){
+if(!value("email")||value("password").length<6){
+message("Email aur kam se kam 6 character ka password likho.");
+return;
+}
+message("Account ban raha hai...");
+const {data,error}=await db.auth.signUp({
+email:value("email"),
+password:value("password"),
+options:{emailRedirectTo:location.href}
+});
+if(error){message(error.message);return;}
+message("Signup successful! Email verify karke login karo.");
+checkSession();
 }
 
-function book(e){
-e.preventDefault();
-let name=document.getElementById('person').value;
-let service=document.getElementById('service').value;
-let p=document.createElement('p');
-p.textContent=name+' — '+service+' — Demo request';
-document.getElementById('orders').innerHTML='';
-document.getElementById('orders').appendChild(p);
-alert('Demo booking request created!');
-show('bookings');
+async function login(){
+message("Login ho raha hai...");
+const {error}=await db.auth.signInWithPassword({
+email:value("email"),
+password:value("password")
+});
+if(error){message(error.message);return;}
+message("Login successful!");
+checkSession();
 }
 
-function save(e){
-e.preventDefault();
-alert('Demo profile saved!');
-show('home');
+async function checkSession(){
+const {data:{session}}=await db.auth.getSession();
+document.getElementById("auth").hidden=!!session;
+document.getElementById("profile").hidden=!session;
+if(session){
+const {data,error}=await db.from("profiles")
+.select("*").eq("id",session.user.id).maybeSingle();
+if(error){message(error.message);return;}
+if(data){
+["age","role","city","bio","price"].forEach(k=>{
+document.getElementById(k).value=data[k]??"";
+});
+document.getElementById("name").value=data.full_name;
+}
+}
 }
 
-function send(e){
-e.preventDefault();
-let p=document.createElement('p');
-p.textContent=document.getElementById('message').value;
-document.getElementById('messages').appendChild(p);
-document.getElementById('message').value='';
+async function saveProfile(){
+const {data:{user}}=await db.auth.getUser();
+if(!user){message("Pehle login karo.");return;}
+if(!value("name")||Number(value("age"))<18){
+message("Sahi naam aur 18+ age likho.");return;
+}
+const {error}=await db.from("profiles").upsert({
+id:user.id,
+full_name:value("name"),
+age:Number(value("age")),
+role:value("role"),
+city:value("city"),
+bio:value("bio"),
+price:Number(value("price"))||0
+});
+message(error?error.message:"Profile database mein save ho gayi!");
 }
 
-filter('All');
+async function logout(){
+await db.auth.signOut();
+location.reload();
+}
+
+checkSession();
 </script>
-
 </body>
 </html>
