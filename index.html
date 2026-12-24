@@ -4,137 +4,275 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HireMate</title>
+<title>HireMate - Find Your Companion</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#fff5f9;font-family:Arial;color:#24202a}
-header{background:#e72e70;color:white;padding:20px;font-size:28px;font-weight:bold}
-main{max-width:500px;margin:auto;padding:20px}
-.card{background:white;border-radius:20px;padding:22px;margin:15px 0;box-shadow:0 4px 15px #0001}
-input,select,textarea{width:100%;padding:14px;border:1px solid #ddd;border-radius:10px;margin:8px 0;font-size:16px}
-button{width:100%;padding:14px;background:#e72e70;color:white;border:0;border-radius:12px;margin:6px 0;font-size:16px}
-.secondary{background:#30212d}
-h1,h2{margin-top:0}
-#status{padding:10px;color:#a51c50;overflow-wrap:anywhere}
+body{margin:0;font-family:Arial,sans-serif;background:#fff4f8;color:#29212a}
+header{background:#e92e70;color:white;padding:20px;font-size:28px;font-weight:bold}
+main{max-width:650px;margin:auto;padding:18px}
+.hero{background:#251923;color:white;padding:25px;border-radius:22px;margin:15px 0}
+.hero h1{font-size:30px}
+.card{background:white;padding:22px;border-radius:20px;margin:18px 0;box-shadow:0 5px 20px #0001}
+input,select,textarea{width:100%;padding:14px;margin:8px 0;border:1px solid #ddd;border-radius:12px;font-size:16px}
+textarea{min-height:90px}
+button{width:100%;padding:14px;border:0;border-radius:12px;background:#e92e70;color:white;font-size:16px;font-weight:bold;margin:6px 0}
+.dark{background:#30212d}
+.secondary{background:#f8dfeb;color:#9e2454}
+small{color:#777}
+#status{padding:12px;background:#fff0d6;border-radius:10px;overflow-wrap:anywhere}
+.profile-card{border:1px solid #eee;padding:18px;border-radius:16px;margin:12px 0}
+.avatar{background:#f8dfeb;text-align:center;padding:25px;border-radius:14px;font-size:45px}
+.price{color:#e92e70;font-weight:bold}
+nav{position:sticky;bottom:0;background:white;padding:12px;display:flex;justify-content:space-around;border-top:1px solid #ddd}
+nav button{width:auto;padding:10px 14px;margin:0}
+.hidden{display:none!important}
 </style>
 </head>
+
 <body>
 
 <header>♡ HireMate</header>
 
 <main>
-<h1>Find your perfect companion</h1>
+
+<section class="hero">
+<h1>Find Your Perfect Companion</h1>
 <p>Dating • Shopping • Coffee • Events</p>
+<p>Meet people. Hire companions. Make plans.</p>
+</section>
 
-<div id="auth" class="card">
-<h2>Login / Signup</h2>
+<p id="status">Welcome to HireMate!</p>
+
+<section id="auth" class="card">
+<h2>Create Your Account</h2>
+<p><small>Only users aged 18 or above can register.</small></p>
+
 <input id="email" type="email" placeholder="Email address">
-<input id="password" type="password" placeholder="Password (6+ characters)">
+<input id="password" type="password" placeholder="Password (minimum 6 characters)">
+
 <button onclick="signup()">Create Account</button>
-<button class="secondary" onclick="login()">Login</button>
-<p>Only adults aged 18+ may use this app.</p>
-</div>
+<button class="dark" onclick="login()">Login</button>
+</section>
 
-<div id="profile" class="card" hidden>
+<section id="dashboard" class="hidden">
+
+<div class="card">
 <h2>My Profile</h2>
-<input id="name" placeholder="Full name">
-<input id="age" type="number" min="18" placeholder="Age">
+
+<input id="name" placeholder="Your full name">
+
+<input id="age" type="number" min="18" placeholder="Your age">
+
 <select id="role">
-<option value="customer">Customer</option>
-<option value="companion">Companion</option>
+<option value="customer">I want to Hire</option>
+<option value="companion">I want to Work</option>
 </select>
-<input id="city" placeholder="City">
-<textarea id="bio" placeholder="About yourself"></textarea>
-<input id="price" type="number" min="0" placeholder="Hourly price">
-<button onclick="saveProfile()">Save Profile</button>
-<button class="secondary" onclick="logout()">Logout</button>
+
+<select id="category">
+<option value="Dating">Dating / Companionship</option>
+<option value="Shopping">Shopping Partner</option>
+<option value="Coffee">Coffee Partner</option>
+<option value="Events">Events Partner</option>
+<option value="Other">Other</option>
+</select>
+
+<input id="city" placeholder="Your city">
+
+<input id="photo" type="url" placeholder="Profile photo URL (optional)">
+
+<textarea id="bio" placeholder="Write something about yourself"></textarea>
+
+<input id="price" type="number" min="0" placeholder="Starting price in rupees">
+
+<button onclick="saveProfile()">Save My Profile</button>
+<button class="dark" onclick="logout()">Logout</button>
 </div>
 
-<p id="status"></p>
+<div class="card">
+<h2>My Account</h2>
+<p id="userEmail"></p>
+<p><small>Your profile is stored in your account.</small></p>
+</div>
+
+</section>
+
 </main>
 
-<script>
-const URL="https://ulydqrymijjfiyzgnjpb.supabase.co";
-const KEY="sb_publishable_T2pItAzj51yzlPevFMmyCQ_UFb-MpL3";
-const db=window.supabase.createClient(URL,KEY);
+<nav>
+<button onclick="showHome()">Home</button>
+<button onclick="showProfile()">Profile</button>
+</nav>
 
-function message(t){
-document.getElementById("status").textContent=t;
+<script>
+const SUPABASE_URL = "https://ulydqrymijjfiyzgnjpb.supabase.co";
+const SUPABASE_KEY = "sb_publishable_T2pItAzj51yzlPevFMmyCQ_UFb-MpL3";
+
+const statusBox = document.getElementById("status");
+
+function msg(text){
+ statusBox.textContent = text;
 }
 
-function value(id){
-return document.getElementById(id).value.trim();
+const db = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+function val(id){
+ return document.getElementById(id).value.trim();
 }
 
 async function signup(){
-if(!value("email")||value("password").length<6){
-message("Email aur kam se kam 6 character ka password likho.");
-return;
-}
-message("Account ban raha hai...");
-const {data,error}=await db.auth.signUp({
-email:value("email"),
-password:value("password"),
-options:{emailRedirectTo:location.href}
-});
-if(error){message(error.message);return;}
-message("Signup successful! Email verify karke login karo.");
-checkSession();
+ try{
+  const email=val("email");
+  const password=document.getElementById("password").value;
+
+  if(!email || password.length<6){
+   return msg("Please enter valid email and password of at least 6 characters.");
+  }
+
+  msg("Creating your account...");
+
+  const {data,error}=await db.auth.signUp({
+   email:email,
+   password:password,
+   options:{emailRedirectTo:location.href}
+  });
+
+  if(error) throw error;
+
+  if(data.session){
+   msg("Account created successfully!");
+   await loadApp();
+  }else{
+   msg("Signup request successful! Please verify your email from Gmail, then login.");
+  }
+
+ }catch(e){
+  msg("SIGNUP ERROR: "+e.message);
+ }
 }
 
 async function login(){
-message("Login ho raha hai...");
-const {error}=await db.auth.signInWithPassword({
-email:value("email"),
-password:value("password")
-});
-if(error){message(error.message);return;}
-message("Login successful!");
-checkSession();
+ try{
+  const email=val("email");
+  const password=document.getElementById("password").value;
+
+  if(!email || !password){
+   return msg("Enter your email and password.");
+  }
+
+  msg("Logging in...");
+
+  const {error}=await db.auth.signInWithPassword({
+   email:email,
+   password:password
+  });
+
+  if(error) throw error;
+
+  msg("Login successful!");
+  await loadApp();
+
+ }catch(e){
+  msg("LOGIN ERROR: "+e.message);
+ }
 }
 
-async function checkSession(){
-const {data:{session}}=await db.auth.getSession();
-document.getElementById("auth").hidden=!!session;
-document.getElementById("profile").hidden=!session;
-if(session){
-const {data,error}=await db.from("profiles")
-.select("*").eq("id",session.user.id).maybeSingle();
-if(error){message(error.message);return;}
-if(data){
-["age","role","city","bio","price"].forEach(k=>{
-document.getElementById(k).value=data[k]??"";
-});
-document.getElementById("name").value=data.full_name;
-}
-}
+async function loadApp(){
+ try{
+  const {data:{session},error}=await db.auth.getSession();
+  if(error) throw error;
+
+  document.getElementById("auth").classList.toggle("hidden",!!session);
+  document.getElementById("dashboard").classList.toggle("hidden",!session);
+
+  if(!session) return;
+
+  document.getElementById("userEmail").textContent=session.user.email;
+
+  const {data,error:profileError}=await db
+   .from("profiles")
+   .select("*")
+   .eq("id",session.user.id)
+   .maybeSingle();
+
+  if(profileError) throw profileError;
+
+  if(data){
+   document.getElementById("name").value=data.full_name||"";
+   document.getElementById("age").value=data.age||"";
+   document.getElementById("role").value=data.role||"customer";
+   document.getElementById("city").value=data.city||"";
+   document.getElementById("bio").value=data.bio||"";
+   document.getElementById("price").value=data.price||"";
+  }
+
+ }catch(e){
+  msg("PROFILE LOAD ERROR: "+e.message);
+ }
 }
 
 async function saveProfile(){
-const {data:{user}}=await db.auth.getUser();
-if(!user){message("Pehle login karo.");return;}
-if(!value("name")||Number(value("age"))<18){
-message("Sahi naam aur 18+ age likho.");return;
-}
-const {error}=await db.from("profiles").upsert({
-id:user.id,
-full_name:value("name"),
-age:Number(value("age")),
-role:value("role"),
-city:value("city"),
-bio:value("bio"),
-price:Number(value("price"))||0
-});
-message(error?error.message:"Profile database mein save ho gayi!");
+ try{
+  const {data:{user}}=await db.auth.getUser();
+
+  if(!user) throw new Error("Please login first.");
+
+  const name=val("name");
+  const age=Number(val("age"));
+
+  if(!name || !Number.isInteger(age) || age<18){
+   throw new Error("Enter your name and valid age (18+).");
+  }
+
+  const profile={
+   id:user.id,
+   full_name:name,
+   age:age,
+   role:val("role"),
+   city:val("city"),
+   bio:val("bio"),
+   price:Number(val("price"))||0
+  };
+
+  msg("Saving your profile...");
+
+  const {error}=await db.from("profiles").upsert(profile);
+
+  if(error) throw error;
+
+  msg("Your profile has been saved successfully!");
+
+ }catch(e){
+  msg("SAVE ERROR: "+e.message);
+ }
 }
 
 async function logout(){
-await db.auth.signOut();
-location.reload();
+ await db.auth.signOut();
+ location.reload();
 }
 
-checkSession();
+function showHome(){
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function showProfile(){
+ document.getElementById("dashboard").scrollIntoView({behavior:"smooth"});
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_IN" || event==="SIGNED_OUT"){
+  loadApp();
+ }
+});
+
+loadApp();
 </script>
+
 </body>
 </html>
