@@ -1,277 +1,368 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HireMate - Find Your Companion</title>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#fff4f8;color:#29212a}
-header{background:#e92e70;color:white;padding:20px;font-size:28px;font-weight:bold}
-main{max-width:650px;margin:auto;padding:18px}
-.hero{background:#251923;color:white;padding:25px;border-radius:22px;margin:15px 0}
-.hero h1{font-size:30px}
-.card{background:white;padding:22px;border-radius:20px;margin:18px 0;box-shadow:0 5px 20px #0001}
-input,select,textarea{width:100%;padding:14px;margin:8px 0;border:1px solid #ddd;border-radius:12px;font-size:16px}
-textarea{min-height:90px}
-button{width:100%;padding:14px;border:0;border-radius:12px;background:#e92e70;color:white;font-size:16px;font-weight:bold;margin:6px 0}
-.dark{background:#30212d}
-.secondary{background:#f8dfeb;color:#9e2454}
-small{color:#777}
-#status{padding:12px;background:#fff0d6;border-radius:10px;overflow-wrap:anywhere}
-.profile-card{border:1px solid #eee;padding:18px;border-radius:16px;margin:12px 0}
-.avatar{background:#f8dfeb;text-align:center;padding:25px;border-radius:14px;font-size:45px}
-.price{color:#e92e70;font-weight:bold}
-nav{position:sticky;bottom:0;background:white;padding:12px;display:flex;justify-content:space-around;border-top:1px solid #ddd}
-nav button{width:auto;padding:10px 14px;margin:0}
-.hidden{display:none!important}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HireMate</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#f4f5fb;font-family:Arial,sans-serif;color:#202238}
+    header{background:#5b45d6;color:white;padding:22px 18px;text-align:center}
+    header h1{margin:0;font-size:30px}
+    header p{margin:7px 0 0;font-size:14px}
+    .container{max-width:480px;margin:22px auto;padding:0 14px}
+    .card{background:white;padding:22px;border-radius:17px;box-shadow:0 5px 22px #2221;margin-bottom:18px}
+    h2{margin:0 0 15px;font-size:22px}
+    input,select,textarea{width:100%;padding:13px;margin:7px 0 13px;border:1px solid #ddd;border-radius:9px;font-size:15px;background:white}
+    textarea{min-height:90px;resize:vertical}
+    label{font-size:14px;font-weight:bold}
+    button{width:100%;padding:14px;border:0;border-radius:9px;background:#5b45d6;color:white;font-size:16px;font-weight:bold;margin-top:7px;cursor:pointer}
+    button.secondary{background:#ece9ff;color:#5140c0}
+    button.logout{background:#e84b5b}
+    .switch{text-align:center;margin-top:15px;font-size:14px}
+    .switch a{color:#5b45d6;font-weight:bold;cursor:pointer}
+    .message{padding:12px;border-radius:9px;margin:12px 0;font-size:14px;display:none;line-height:1.5}
+    .success{background:#e4f8eb;color:#176b37}
+    .error{background:#ffe9e9;color:#a52222}
+    .hidden{display:none!important}
+    .small{font-size:13px;color:#777;line-height:1.5}
+    .profile-title{color:#5b45d6;font-size:14px;font-weight:bold}
+  </style>
 </head>
-
 <body>
 
-<header>♡ HireMate</header>
+<header>
+  <h1>HireMate ❤️</h1>
+  <p>Meet • Connect • Explore</p>
+</header>
 
-<main>
+<div class="container">
 
-<section class="hero">
-<h1>Find Your Perfect Companion</h1>
-<p>Dating • Shopping • Coffee • Events</p>
-<p>Meet people. Hire companions. Make plans.</p>
-</section>
+  <div id="message" class="message"></div>
 
-<p id="status">Welcome to HireMate!</p>
+  <!-- SIGN UP -->
+  <section class="card" id="signupBox">
+    <h2>Create Account</h2>
 
-<section id="auth" class="card">
-<h2>Create Your Account</h2>
-<p><small>Only users aged 18 or above can register.</small></p>
+    <label>Full Name</label>
+    <input id="signupName" type="text" placeholder="Apna poora naam">
 
-<input id="email" type="email" placeholder="Email address">
-<input id="password" type="password" placeholder="Password (minimum 6 characters)">
+    <label>Email Address</label>
+    <input id="signupEmail" type="email" placeholder="Apna email">
 
-<button onclick="signup()">Create Account</button>
-<button class="dark" onclick="login()">Login</button>
-</section>
+    <label>Password</label>
+    <input id="signupPassword" type="password" placeholder="Kam se kam 6 characters">
 
-<section id="dashboard" class="hidden">
+    <label>Confirm Password</label>
+    <input id="confirmPassword" type="password" placeholder="Password dobara likhein">
 
-<div class="card">
-<h2>My Profile</h2>
+    <label>Your Age</label>
+    <input id="signupAge" type="number" min="18" placeholder="Age (18+)">
 
-<input id="name" placeholder="Your full name">
+    <button id="signupBtn" onclick="signup()">Create Account</button>
 
-<input id="age" type="number" min="18" placeholder="Your age">
+    <p class="switch">Already have an account?
+      <a onclick="showLogin()">Login</a>
+    </p>
+    <p class="small">Account banane ke liye aapki age 18 saal ya usse zyada honi chahiye.</p>
+  </section>
 
-<select id="role">
-<option value="customer">I want to Hire</option>
-<option value="companion">I want to Work</option>
-</select>
+  <!-- LOGIN -->
+  <section class="card hidden" id="loginBox">
+    <h2>Welcome Back</h2>
 
-<select id="category">
-<option value="Dating">Dating / Companionship</option>
-<option value="Shopping">Shopping Partner</option>
-<option value="Coffee">Coffee Partner</option>
-<option value="Events">Events Partner</option>
-<option value="Other">Other</option>
-</select>
+    <label>Email Address</label>
+    <input id="loginEmail" type="email" placeholder="Apna email">
 
-<input id="city" placeholder="Your city">
+    <label>Password</label>
+    <input id="loginPassword" type="password" placeholder="Password">
 
-<input id="photo" type="url" placeholder="Profile photo URL (optional)">
+    <button id="loginBtn" onclick="login()">Login</button>
 
-<textarea id="bio" placeholder="Write something about yourself"></textarea>
+    <p class="switch">New user?
+      <a onclick="showSignup()">Create Account</a>
+    </p>
+  </section>
 
-<input id="price" type="number" min="0" placeholder="Starting price in rupees">
+  <!-- PROFILE -->
+  <section class="card hidden" id="profileBox">
+    <h2>Your Profile</h2>
+    <p class="small">Apni details bharein. Aapki profile aapke account se judi rahegi.</p>
 
-<button onclick="saveProfile()">Save My Profile</button>
-<button class="dark" onclick="logout()">Logout</button>
+    <label>Full Name</label>
+    <input id="profileName" type="text" placeholder="Full name">
+
+    <label>Age</label>
+    <input id="profileAge" type="number" min="18" placeholder="Age">
+
+    <label>You want to join as</label>
+    <select id="profileRole">
+      <option value="customer">Customer – I want to book companionship</option>
+      <option value="companion">Companion – I want to offer companionship</option>
+    </select>
+
+    <label>City</label>
+    <input id="profileCity" type="text" placeholder="Your city">
+
+    <label>About You</label>
+    <textarea id="profileBio" placeholder="Apne baare mein kuch batayein"></textarea>
+
+    <label>Price (₹) – Companion only</label>
+    <input id="profilePrice" type="number" min="0" placeholder="Price (optional)">
+
+    <button id="saveBtn" onclick="saveProfile()">Save Profile</button>
+    <button class="logout" onclick="logout()">Logout</button>
+  </section>
+
+  <p class="small" style="text-align:center">
+    HireMate is for safe, respectful, non-sexual companionship.
+    All users must be 18+. Meet only with mutual consent and follow local laws.
+  </p>
+
 </div>
-
-<div class="card">
-<h2>My Account</h2>
-<p id="userEmail"></p>
-<p><small>Your profile is stored in your account.</small></p>
-</div>
-
-</section>
-
-</main>
-
-<nav>
-<button onclick="showHome()">Home</button>
-<button onclick="showProfile()">Profile</button>
-</nav>
 
 <script>
-const SUPABASE_URL = "https://ulydqrymijjfiyzgnjpb.supabase.co";
-const SUPABASE_KEY = "sb_publishable_T2pItAzj51yzlPevFMmyCQ_UFb-MpL3";
+  const SUPABASE_URL = "https://ulydqrymijjfiyzgnjpb.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_T2pItAzj51yzlPevFMmyCQ_UFb-MpL3";
+  const SITE_URL = "https://rp773332-sketch.github.io/Heirmate-/";
 
-const statusBox = document.getElementById("status");
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-function msg(text){
- statusBox.textContent = text;
-}
+  const $ = (id) => document.getElementById(id);
 
-const db = window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY
-);
-
-function val(id){
- return document.getElementById(id).value.trim();
-}
-
-async function signup(){
- try{
-  const email=val("email");
-  const password=document.getElementById("password").value;
-
-  if(!email || password.length<6){
-   return msg("Please enter valid email and password of at least 6 characters.");
+  function showMessage(message, type="success") {
+    const box = $("message");
+    box.textContent = message;
+    box.className = "message " + type;
+    box.style.display = "block";
+    window.scrollTo({top:0,behavior:"smooth"});
   }
 
-  msg("Creating your account...");
+  function hideMessage() {
+    $("message").style.display = "none";
+  }
 
-  const {data,error}=await db.auth.signUp({
-   email:email,
-   password:password,
-   options:{emailRedirectTo:location.href}
+  function showSignup() {
+    hideMessage();
+    $("signupBox").classList.remove("hidden");
+    $("loginBox").classList.add("hidden");
+    $("profileBox").classList.add("hidden");
+  }
+
+  function showLogin() {
+    hideMessage();
+    $("signupBox").classList.add("hidden");
+    $("loginBox").classList.remove("hidden");
+    $("profileBox").classList.add("hidden");
+  }
+
+  function showProfile() {
+    hideMessage();
+    $("signupBox").classList.add("hidden");
+    $("loginBox").classList.add("hidden");
+    $("profileBox").classList.remove("hidden");
+  }
+
+  async function signup() {
+    const name = $("signupName").value.trim();
+    const email = $("signupEmail").value.trim();
+    const password = $("signupPassword").value;
+    const confirm = $("confirmPassword").value;
+    const age = Number($("signupAge").value);
+
+    if (!name || !email || !password || !confirm || !age) {
+      return showMessage("Kripya sabhi details bharein.", "error");
+    }
+    if (age < 18) {
+      return showMessage("HireMate par account banane ke liye 18+ hona zaroori hai.", "error");
+    }
+    if (password.length < 6) {
+      return showMessage("Password kam se kam 6 characters ka hona chahiye.", "error");
+    }
+    if (password !== confirm) {
+      return showMessage("Dono password match nahi kar rahe.", "error");
+    }
+
+    $("signupBtn").disabled = true;
+    $("signupBtn").textContent = "Please wait...";
+
+    try {
+      const {data, error} = await db.auth.signUp({
+        email: email,
+        password: password,
+        options: {
+          data: {
+            full_name: name,
+            age: age
+          },
+          emailRedirectTo: SITE_URL
+        }
+      });
+
+      if (error) throw error;
+
+      if (data.session) {
+        showMessage("Account ban gaya! Ab apni profile complete karein.");
+        await loadProfile();
+      } else {
+        showMessage("Signup successful! Apna email inbox kholiye aur HireMate ka confirmation link click kijiye. Verification ke baad yahan wapas aaiye aur Login kijiye.");
+        showLogin();
+      }
+
+    } catch (error) {
+      showMessage(error.message || "Signup nahi ho paya. Dobara try karein.", "error");
+    } finally {
+      $("signupBtn").disabled = false;
+      $("signupBtn").textContent = "Create Account";
+    }
+  }
+
+  async function login() {
+    const email = $("loginEmail").value.trim();
+    const password = $("loginPassword").value;
+
+    if (!email || !password) {
+      return showMessage("Email aur password dono bharein.", "error");
+    }
+
+    $("loginBtn").disabled = true;
+    $("loginBtn").textContent = "Logging in...";
+
+    try {
+      const {error} = await db.auth.signInWithPassword({
+        email: email,
+        password: password
+      });
+
+      if (error) throw error;
+      await loadProfile();
+
+    } catch (error) {
+      showMessage(error.message || "Login nahi ho paya.", "error");
+    } finally {
+      $("loginBtn").disabled = false;
+      $("loginBtn").textContent = "Login";
+    }
+  }
+
+  async function loadProfile() {
+    const {data: authData, error: authError} = await db.auth.getUser();
+
+    if (authError || !authData.user) {
+      showLogin();
+      return;
+    }
+
+    const user = authData.user;
+
+    const {data, error} = await db
+      .from("profiles")
+      .select("*")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (error) {
+      showMessage("Profile load error: " + error.message, "error");
+      showProfile();
+      return;
+    }
+
+    $("profileName").value = data?.full_name || user.user_metadata?.full_name || "";
+    $("profileAge").value = data?.age || user.user_metadata?.age || "";
+    $("profileRole").value = data?.role || "customer";
+    $("profileCity").value = data?.city || "";
+    $("profileBio").value = data?.bio || "";
+    $("profilePrice").value = data?.price ?? 0;
+
+    showProfile();
+  }
+
+  async function saveProfile() {
+    const {data: authData, error: authError} = await db.auth.getUser();
+
+    if (authError || !authData.user) {
+      showMessage("Pehle login kijiye.", "error");
+      showLogin();
+      return;
+    }
+
+    const name = $("profileName").value.trim();
+    const age = Number($("profileAge").value);
+    const role = $("profileRole").value;
+    const city = $("profileCity").value.trim();
+    const bio = $("profileBio").value.trim();
+    const price = Number($("profilePrice").value || 0);
+
+    if (!name || !age || !city) {
+      return showMessage("Name, age aur city zaroor bharein.", "error");
+    }
+    if (age < 18) {
+      return showMessage("Age 18 ya usse zyada honi chahiye.", "error");
+    }
+    if (price < 0) {
+      return showMessage("Price negative nahi ho sakta.", "error");
+    }
+
+    $("saveBtn").disabled = true;
+    $("saveBtn").textContent = "Saving...";
+
+    try {
+      const {error} = await db.from("profiles").upsert({
+        id: authData.user.id,
+        full_name: name,
+        age: age,
+        role: role,
+        city: city,
+        bio: bio,
+        price: price
+      }, {onConflict:"id"});
+
+      if (error) throw error;
+
+      showMessage("Profile successfully save ho gayi!");
+    } catch (error) {
+      showMessage("Profile save error: " + error.message, "error");
+    } finally {
+      $("saveBtn").disabled = false;
+      $("saveBtn").textContent = "Save Profile";
+    }
+  }
+
+  async function logout() {
+    const {error} = await db.auth.signOut();
+
+    if (error) {
+      showMessage(error.message, "error");
+      return;
+    }
+
+    $("profileBox").classList.add("hidden");
+    showLogin();
+    showMessage("Aap successfully logout ho gaye.");
+  }
+
+  db.auth.onAuthStateChange((event, session) => {
+    if (session && (event === "SIGNED_IN" || event === "INITIAL_SESSION" || event === "USER_UPDATED")) {
+      setTimeout(() => loadProfile(), 0);
+    }
+    if (!session && event === "SIGNED_OUT") {
+      showLogin();
+    }
   });
 
-  if(error) throw error;
+  async function startApp() {
+    const {data} = await db.auth.getSession();
 
-  if(data.session){
-   msg("Account created successfully!");
-   await loadApp();
-  }else{
-   msg("Signup request successful! Please verify your email from Gmail, then login.");
+    if (data.session) {
+      await loadProfile();
+    } else {
+      showSignup();
+    }
   }
 
- }catch(e){
-  msg("SIGNUP ERROR: "+e.message);
- }
-}
-
-async function login(){
- try{
-  const email=val("email");
-  const password=document.getElementById("password").value;
-
-  if(!email || !password){
-   return msg("Enter your email and password.");
-  }
-
-  msg("Logging in...");
-
-  const {error}=await db.auth.signInWithPassword({
-   email:email,
-   password:password
-  });
-
-  if(error) throw error;
-
-  msg("Login successful!");
-  await loadApp();
-
- }catch(e){
-  msg("LOGIN ERROR: "+e.message);
- }
-}
-
-async function loadApp(){
- try{
-  const {data:{session},error}=await db.auth.getSession();
-  if(error) throw error;
-
-  document.getElementById("auth").classList.toggle("hidden",!!session);
-  document.getElementById("dashboard").classList.toggle("hidden",!session);
-
-  if(!session) return;
-
-  document.getElementById("userEmail").textContent=session.user.email;
-
-  const {data,error:profileError}=await db
-   .from("profiles")
-   .select("*")
-   .eq("id",session.user.id)
-   .maybeSingle();
-
-  if(profileError) throw profileError;
-
-  if(data){
-   document.getElementById("name").value=data.full_name||"";
-   document.getElementById("age").value=data.age||"";
-   document.getElementById("role").value=data.role||"customer";
-   document.getElementById("city").value=data.city||"";
-   document.getElementById("bio").value=data.bio||"";
-   document.getElementById("price").value=data.price||"";
-  }
-
- }catch(e){
-  msg("PROFILE LOAD ERROR: "+e.message);
- }
-}
-
-async function saveProfile(){
- try{
-  const {data:{user}}=await db.auth.getUser();
-
-  if(!user) throw new Error("Please login first.");
-
-  const name=val("name");
-  const age=Number(val("age"));
-
-  if(!name || !Number.isInteger(age) || age<18){
-   throw new Error("Enter your name and valid age (18+).");
-  }
-
-  const profile={
-   id:user.id,
-   full_name:name,
-   age:age,
-   role:val("role"),
-   city:val("city"),
-   bio:val("bio"),
-   price:Number(val("price"))||0
-  };
-
-  msg("Saving your profile...");
-
-  const {error}=await db.from("profiles").upsert(profile);
-
-  if(error) throw error;
-
-  msg("Your profile has been saved successfully!");
-
- }catch(e){
-  msg("SAVE ERROR: "+e.message);
- }
-}
-
-async function logout(){
- await db.auth.signOut();
- location.reload();
-}
-
-function showHome(){
- window.scrollTo({top:0,behavior:"smooth"});
-}
-
-function showProfile(){
- document.getElementById("dashboard").scrollIntoView({behavior:"smooth"});
-}
-
-db.auth.onAuthStateChange((event,session)=>{
- if(event==="SIGNED_IN" || event==="SIGNED_OUT"){
-  loadApp();
- }
-});
-
-loadApp();
+  startApp();
 </script>
 
 </body>
